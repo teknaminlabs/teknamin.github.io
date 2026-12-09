@@ -1,0 +1,123 @@
+---
+title: "Beyond Hub-and-Spoke: Can Transportation Networks Learn to Optimize Their Own Topology?"
+date: "2026-12-08"
+tags: ["Distributed Systems", "Network Optimization", "Logistics", "Human-AI Collaboration"]
+summary: "An everyday USPS tracking observation raises a research question: can a centralized postal network selectively use local forwarding, discover new transportation links, and learn from human decisions and measured outcomes?"
+---
+
+On December 8, 2026, I checked the USPS tracking history for a package headed from Subiaco, Arkansas, to me in Northwest Arkansas. USPS had accepted it in Subiaco, and the next scans showed it arriving at and departing from a facility in Memphis, Tennessee. The estimated delivery date was December 14.
+
+My immediate reaction was amusement. Why would a package traveling between two places in Arkansas appear in another state along the way?
+
+<figure>
+  <img
+    src="/images/blog/adaptive-postal-routing/usps-tracking-2026-12-08.jpg"
+    alt="USPS tracking on December 8, 2026 shows acceptance in Subiaco, Arkansas, followed by arrival and departure scans in Memphis, Tennessee."
+    width="1206"
+    height="2219"
+    style={{ width: "100%", maxWidth: "30rem", height: "auto" }}
+  />
+  <figcaption>Figure 1. USPS tracking screenshot captured on December 8, 2026. The scans show where USPS recorded events. The destination comes from my shipment information, and the record leaves the full itinerary and mileage unknown.</figcaption>
+</figure>
+
+The more interesting question was not why this particular package took that route. A consolidated network may rationally move an individual shipment farther to achieve lower aggregate costs. A local shortcut might require extra labor, transportation, or sorting capacity that costs more than the distance it saves.
+
+Instead, I began wondering: **could the existing network selectively bypass centralized processing when a local alternative is demonstrably better, and use evidence from everyday operations to discover where new transportation connections might make sense?**
+
+## 1. Centralize knowledge, not necessarily execution
+
+A hybrid routing layer could complement the existing hub-and-spoke network rather than replace it. A centralized registry would describe facilities, their geographic coordinates, service areas, operating status and processing capabilities. A periodic synchronization job could produce a versioned graph of the network.
+
+Geospatial proximity identifies candidate neighbors, but it does not establish a transportation connection. An active edge must represent a validated, directed transportation service with compatible facilities, departure schedules, capacity and handling requirements. A nearby facility with no scheduled transport is an opportunity, not a usable route.
+
+Initially, this graph could be static and periodically refreshed. Routing decisions could be precomputed by origin, destination zone and service class, with schedule and capacity checks applied where needed. The existing centralized plan remains the default whenever the graph is stale, the necessary data is missing, or a local path is not feasible.
+
+## 2. Keep the associate workflow simple
+
+When a shipment arrives at a participating facility, the scanning application reads its label and retrieves the necessary shipment metadata. A deterministic policy evaluates whether an approved local forwarding path can meet its delivery commitment and improve the relevant operational objective.
+
+```text
+Scan shipment
+    |
+Resolve destination, service class and constraints
+    |
+Find approved, feasible local forwarding path
+    |
+Compare with existing centralized route
+    |
+    +-- Local path beneficial and permitted --> Local forwarding
+    |
+    +-- Otherwise ---------------------------> Centralized processing
+```
+
+The associate sees two handling categories rather than a routing algorithm. Local forwarding still requires a validated next-hop instruction, manifest and physical segregation if more than one local destination is served. A small pilot could use a single local next hop to test the two-bucket workflow without hiding additional handling complexity.
+
+The routing engine must respect service deadlines, package eligibility, transport and sorting capacity, operating cutoffs, custody requirements and facility capabilities. Versioned decisions, expiry times and loop prevention protect against stale recommendations or repeated forwarding. A geographically shorter route is not necessarily faster or cheaper.
+
+## 3. Learn which connections are missing
+
+The graph can support two kinds of optimization: choosing among existing routes and identifying changes that could improve the network itself.
+
+Consider facilities A and B, five miles apart, with no approved transportation service connecting them. Suppose historical shipment data repeatedly suggests that a direct connection could eliminate intermediate handling or improve delivery reliability. Instead of sending any shipment along that nonexistent edge, an offline analysis records the opportunity and aggregates eligible demand.
+
+An opportunity edge has a lifecycle separate from an active route:
+
+```text
+Discovered -> Observed -> Approved temporary trial
+           -> Evaluated recurring trial -> Scheduled route
+                                      or -> Rejected / Retired
+```
+
+A planner could test an opportunity through an authorized ad hoc trip or an approved modification to an existing movement. Only after measuring utilization, incremental cost, handling and delivery performance would a recurring route be considered. If demand declines or the economics change, the route can be retired.
+
+The practical challenge is not merely finding the shortest path. It is comparing network-level marginal costs, including the effect on existing vehicle utilization and shared sorting capacity. Removing packages from a scheduled truck does not necessarily eliminate its operating cost. Planners should distinguish projected savings from actual savings and count shared demand only once when evaluating competing routes.
+
+## 4. Make decisions produce learning data
+
+A useful byproduct of deterministic routing is the decision history. For each evaluated shipment or aggregate planning decision, the system could record the policy and graph version, available alternatives, the recommendation and its rationale, human overrides and reasons, and measured outcomes. Aggregate records where possible and collect only the personal data needed to understand routing decisions.
+
+Over time, repeated overrides may reveal undocumented constraints. Repeated approvals of temporary connections may indicate recurring transportation demand. Conversely, a machine may identify patterns across facilities that no individual planner sees.
+
+However, human behavior is not automatically ground truth. Overrides may reflect expertise, incomplete information or an established habit. Observed outcomes can help distinguish them, while acknowledging that outcomes for unchosen alternatives remain unknown without a suitable experiment.
+
+Machine learning could eventually support demand forecasts, anomaly detection and opportunity ranking. It need not control package routing or authorize transportation. Those responsibilities should remain with explicit policies and accountable operators. The goal is a feedback loop in which humans improve the machine's understanding of the domain and the machine helps humans see opportunities they might otherwise miss.
+
+## 5. How could this hypothesis be tested?
+
+I would begin with a small regional cluster, using existing facilities and approved transportation connections. First, replay historical shipments to compare the proposed routing choices with the baseline. Then run the policy in shadow mode on live shipments while the existing plan continues to govern their movement. A controlled pilot could test a single validated local route and then a candidate connection, with the existing network plan available as a fallback.
+
+The experiment should measure:
+
+- Actual incremental cost per delivered shipment and network-wide cost changes.
+- On-time delivery, end-to-end latency and tail latency by service class and geography.
+- Transportation utilization, additional vehicle miles, handling events and associate workload.
+- Exceptions, custody failures, routing loops and fallback frequency.
+- Effects on existing routes, including displacement of capacity and costs to other shipments.
+
+Compare similar facilities, periods and shipment types, accounting for seasonality and shared capacity. A controlled trial can test whether the effects predicted in shadow mode hold in practice. The hypothesis should be rejected or narrowed if the incremental handling and transportation costs outweigh benefits, or if reliability deteriorates.
+
+## 6. Relationship to existing work
+
+This is an independent architectural exploration, not a claim to have invented transportation network optimization. Service network design is an established field of operations research concerned with selecting scheduled services, terminal operations and freight routing. USPS itself has ongoing network modernization and transportation optimization initiatives, including the use of as-needed transportation.
+
+Public USPS Office of Inspector General reports on network changes and South Dakota's intrastate connectivity illustrate why cost and service performance should be evaluated together. They do not establish that the proposed design is absent from USPS or that it would improve its operations.
+
+My research question is whether combining incremental, policy-controlled local forwarding with explicit candidate-edge lifecycles and human decision feedback can provide a practical continuous-improvement layer over existing infrastructure. I do not have USPS internal shipment data, transport schedules, cost models or operating procedures, so this remains a hypothesis rather than a validated solution.
+
+## Closing thought
+
+What started as a question about one package turned into a broader systems question: rather than only optimizing how work moves through an existing network, can we design the network to learn where its own connections should change?
+
+The architecture need not begin with AI. It can begin with a reliable system that observes decisions, measures outcomes and makes its assumptions visible. Intelligence can be introduced when the evidence shows where it adds value.
+
+I'd welcome perspectives from postal operations, transportation planning and distributed systems practitioners, especially on what existing approaches already accomplish and where this hypothesis might fail.
+
+## References
+
+- T. G. Crainic, [Service network design in freight transportation](https://www.sciencedirect.com/science/article/pii/S0377221799002337), European Journal of Operational Research, 2000.
+- USPS OIG, [Needed Changes to As-Needed Transportation](https://www.uspsoig.gov/focus-areas/blog-post/needed-changes-needed-transportation), 2021.
+- USPS OIG, [Network Changes: Local Transportation Optimization](https://www.oversight.gov/reports/audit/network-changes-local-transportation-optimization), 2024.
+- USPS OIG, [Assessment of Postal Service’s Network Changes](https://www.uspsoig.gov/reports/audit-reports/assessment-postal-services-network-changes), 2026.
+- USPS OIG, [Network Changes: Impacts in South Dakota](https://www.uspsoig.gov/reports/audit-reports/network-changes-impacts-south-dakota), 2026.
+
+*Written by Aravind Ravi in a personal capacity. This research note is not affiliated with, endorsed by, or based on confidential information from USPS or my employer.*

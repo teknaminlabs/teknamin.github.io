@@ -4,11 +4,18 @@
         <title>Teknamin Labs</title>
         <link>https://www.teknamin.com</link>
         <description>Writing and research notes from Teknamin Labs.</description>
-        <lastBuildDate>Mon, 30 Mar 2026 03:26:39 GMT</lastBuildDate>
+        <lastBuildDate>Wed, 09 Dec 2026 04:42:25 GMT</lastBuildDate>
         <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
         <generator>https://github.com/jpmonette/feed</generator>
         <language>en</language>
         <copyright>© 2026 Teknamin Labs</copyright>
+        <item>
+            <title><![CDATA[Beyond Hub-and-Spoke: Can Transportation Networks Learn to Optimize Their Own Topology?]]></title>
+            <link>https://www.teknamin.com/blog/adaptive-postal-routing/</link>
+            <guid isPermaLink="false">https://www.teknamin.com/blog/adaptive-postal-routing/</guid>
+            <pubDate>Tue, 08 Dec 2026 00:00:00 GMT</pubDate>
+            <description><![CDATA[An everyday USPS tracking observation raises a research question: can a centralized postal network selectively use local forwarding, discover new transportation links, and learn from human decisions and measured outcomes?]]></description>
+        </item>
         <item>
             <title><![CDATA[HNIR-CCP vs LLMs: What 100 Governance Scenarios Actually Show]]></title>
             <link>https://www.teknamin.com/blog/hnir-ccp-vs-llms/</link>
